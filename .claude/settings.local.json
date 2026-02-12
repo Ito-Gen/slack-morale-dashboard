@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir \"C:\\\\Users\\\\伊藤元\\\\Documents\\\\Claude-code-AIVTuber\" /a /s)",
+      "Bash(node --version:*)",
+      "Bash(npm:*)",
+      "Bash(where:*)"
+    ]
+  }
+}

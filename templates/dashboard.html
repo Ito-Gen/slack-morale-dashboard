@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Morale Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h1>Team Morale Dashboard</h1>
+        </div>
+        <div class="header-right">
+            <span id="lastUpdated">-</span>
+            <select id="daysSelect">
+                <option value="7">7日間</option>
+                <option value="14">14日間</option>
+                <option value="30" selected>30日間</option>
+                <option value="90">90日間</option>
+            </select>
+            <button id="refreshBtn" onclick="refreshAll()">更新</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- KPIカード -->
+        <section class="kpi-cards">
+            <div class="kpi-card">
+                <div class="kpi-label">感情（気分の良し悪し）</div>
+                <div class="kpi-value" id="kpiSentiment">-</div>
+                <div class="kpi-trend" id="kpiSentimentTrend">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">やる気（意欲の高さ）</div>
+                <div class="kpi-value" id="kpiMotivation">-</div>
+                <div class="kpi-trend" id="kpiMotivationTrend">-</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">分析したメッセージ数</div>
+                <div class="kpi-value" id="kpiMessages">-</div>
+                <div class="kpi-sub" id="kpiMembers">- メンバー</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">注意が必要な件数</div>
+                <div class="kpi-value" id="kpiAlerts">-</div>
+                <div class="kpi-sub" id="kpiAlertSeverity">-</div>
+            </div>
+        </section>
+
+        <!-- チームトレンド -->
+        <section class="chart-section full-width">
+            <h2>チーム全体の推移</h2>
+            <canvas id="trendsChart"></canvas>
+        </section>
+
+        <!-- チャンネル比較 + トピック -->
+        <section class="chart-row">
+            <div class="chart-section">
+                <h2>チャンネル比較</h2>
+                <canvas id="channelsChart"></canvas>
+            </div>
+            <div class="chart-section">
+                <h2>話題・関心ごと</h2>
+                <canvas id="topicsChart"></canvas>
+            </div>
+        </section>
+
+        <!-- メンバー一覧 -->
+        <section class="chart-section full-width">
+            <h2>メンバーごとの状態</h2>
+            <div class="table-wrapper">
+                <table id="membersTable">
+                    <thead>
+                        <tr>
+                            <th>メンバー</th>
+                            <th>感情</th>
+                            <th>やる気</th>
+                            <th>メッセージ数</th>
+                            <th>トレンド</th>
+                        </tr>
+                    </thead>
+                    <tbody id="membersBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- アラート -->
+        <section class="chart-section full-width" id="alertsSection" style="display:none;">
+            <h2>注意が必要</h2>
+            <div id="alertsList"></div>
+        </section>
+
+        <!-- 管理操作 -->
+        <section class="chart-section full-width admin-section">
+            <h2>管理操作</h2>
+            <div class="admin-buttons">
+                <button id="triggerFetchBtn" onclick="triggerFetch()">Slackデータ取得</button>
+                <button id="triggerAnalysisBtn" onclick="triggerAnalysis()">LLM分析実行</button>
+                <button id="testChannelBtn" onclick="testChannel()">接続テスト</button>
+                <span id="adminStatus" class="admin-status"></span>
+            </div>
+        </section>
+
+        <!-- 注意書き -->
+        <footer class="disclaimer">
+            <p>これらのスコアはAIによる推定値であり、個人の精神状態やパフォーマンスの確定的な評価ではありません。参考情報としてご利用ください。</p>
+        </footer>
+    </main>
+
+    <!-- メンバー詳細モーダル -->
+    <div id="memberModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeMemberModal()">&times;</span>
+            <h2 id="modalMemberName"></h2>
+            <canvas id="memberHistoryChart"></canvas>
+        </div>
+    </div>
+
+    <!-- 要注意の詳細モーダル -->
+    <div id="concernModal" class="modal" style="display:none;">
+        <div class="modal-content concern-modal-content">
+            <span class="modal-close" onclick="closeConcernModal()">&times;</span>
+            <h2 id="concernModalTitle"></h2>
+            <p class="concern-modal-desc">以下が要注意と判定されたメッセージと理由です。</p>
+            <div id="concernModalList"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
